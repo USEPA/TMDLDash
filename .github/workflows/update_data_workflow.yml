@@ -2,7 +2,7 @@ name: Update TMDL data
 
 on:
   schedule:
-    - cron: "30 14 * * 1"
+    - cron: "30 14 * * 1" # every Monday morning
   workflow_dispatch:
 
 jobs:

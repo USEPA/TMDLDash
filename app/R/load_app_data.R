@@ -76,7 +76,7 @@ load_all_app_data <- function(force_reload = FALSE, verbose = TRUE) {
     if (!requireNamespace("DBI", quietly = TRUE)) stop("Package 'DBI' is required")
     if (!requireNamespace("RPostgres", quietly = TRUE)) stop("Package 'RPostgres' is required")
     
-    pwd <- Sys.getenv("PGPASSWORD_TMDL")
+    pwd <- Sys.getenv("PGPASSWORD_TMDL", unset = "")
     if (pwd == "") stop("PGPASSWORD_TMDL is not set or is empty")
     
     con <- DBI::dbConnect(
@@ -114,8 +114,19 @@ load_all_app_data <- function(force_reload = FALSE, verbose = TRUE) {
   load_from_local <- function() {
     say("Attempting local load...")
     
-    rdata_file <- Sys.getenv("APP_RDATA_FILE", unset = "app/data/EQ_data.Rdata")
-    if (!file.exists(rdata_file)) stop("Local RData file not found: ", rdata_file)
+    candidate_paths <- c(
+      Sys.getenv("APP_RDATA_FILE", unset = ""),
+      "app/data/EQ_data.Rdata",
+      "data/EQ_data.Rdata"
+    )
+    candidate_paths <- candidate_paths[nzchar(candidate_paths)]
+    
+    existing <- candidate_paths[file.exists(candidate_paths)]
+    if (length(existing) == 0) {
+      stop("Local RData file not found. Tried: ", paste(candidate_paths, collapse = ", "))
+    }
+    
+    rdata_file <- existing[[1]]
     
     e <- new.env(parent = emptyenv())
     load(rdata_file, envir = e)
@@ -129,7 +140,7 @@ load_all_app_data <- function(force_reload = FALSE, verbose = TRUE) {
     assign("loaded", TRUE, envir = EQ_cache)
     assign("source", "local", envir = EQ_cache)
     assign("EQ_cache", EQ_cache, envir = .GlobalEnv)
-    say("Successfully loaded data from local file")
+    say("Successfully loaded data from local file: ", rdata_file)
     invisible(TRUE)
   }
   

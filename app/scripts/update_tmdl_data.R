@@ -12,8 +12,8 @@ library(httr2)
 library(rExpertQuery)
 
 # ---- source helper functions ----
-source("R/import_tmdl_data.R")
-source("R/refresh_data.R")
+source("app/R/import_tmdl_data.R")
+source("app/R/refresh_data.R")
 
 # ---- env vars ----
 pwd <- Sys.getenv("PGPASSWORD_TMDL", unset = "")

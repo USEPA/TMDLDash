@@ -2,7 +2,7 @@ name: Update TMDL data
 
 on:
   schedule:
-    - cron: "30 14 * * 1" # every Monday morning
+    - cron: "30 14 * * 1"
   workflow_dispatch:
 
 jobs:
@@ -23,7 +23,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libpq-dev
 
-      - name: Set up R dependencies
+      - name: Set up CRAN R dependencies
         uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: |
@@ -33,7 +33,11 @@ jobs:
             jsonlite
             lubridate
             httr2
-            rExpertQuery
+
+      - name: Install rExpertQuery from GitHub
+        run: |
+          Rscript -e 'install.packages("remotes", repos = "https://cloud.r-project.org")'
+          Rscript -e 'remotes::install_github("USEPA/rExpertQuery")'
 
       - name: Run TMDL ETL
         env:

@@ -39,4 +39,4 @@ jobs:
         env:
           PGPASSWORD_TMDL: ${{ secrets.PGPASSWORD_TMDL }}
         run: |
-          Rscript scripts/update_tmdl_data.R
+          Rscript app/scripts/update_tmdl_data.R

@@ -7,7 +7,7 @@ build_data_cleaning_content <- function(metrics) {
   }
   
   # pull values safely
-  update_tmdls <- getv(metrics$update.tmdls, "")
+  update.tmdls <- getv(metrics$update.tmdls, "")
   orig_n <- getv(metrics$orig.n, 0)
   orig_dups_n <- getv(metrics$orig.dups.n, 0)
   orig_dups_removed <- getv(metrics$orig.dups.removed, 0)
@@ -42,7 +42,7 @@ build_data_cleaning_content <- function(metrics) {
     "<h2>Data Import</h2>",
     "<p>Expert Query are updated on a weekly basis. The data set for this dashboard is refreshed weekly to ensure that the most recent TMDL data are displayed. ",
     "The Expert Query data set currently used by the dashboard is from the Expert Query refresh on <b>",
-    update_tmdls,
+    update.tmdls,
     "</b>. It contains <b>",
     fmt(orig_n),
     "</b> rows.</p>",

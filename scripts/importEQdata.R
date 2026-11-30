@@ -221,6 +221,6 @@ if(check.api == 200) {
     pollutants_groups, parameters, max_year, years_list, categories, update.tmdls,
     act_agencies,  update.tmdls, orig.distinct.n, orig.dups.n, orig.dups.removed, orig.n,
     orig.noauid.n, orig.nopoll.n, orig.noauidpoll.n, max.dups, min.dups, filt.df.n,
-    file = file.path("data", "EQ_data.RData")
+    file = file.path("app/data", "EQ_data.RData")
   )
 }

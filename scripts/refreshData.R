@@ -12,7 +12,7 @@ refresh_data <- function(
     act_agencies,
     categories,
     max_year,
-    update_tmdls,
+    update.tmdls,
     years_list,
     cleaning_metrics
 ) {
@@ -51,7 +51,7 @@ refresh_data <- function(
   # ---- config table ----
   config_df <- bind_rows(
     make_config_rows("max_year", max_year),
-    make_config_rows("update.tmdls", update_tmdls),
+    make_config_rows("update.tmdls", update.tmdls),
     make_config_rows("act_agencies", act_agencies),
     make_config_rows("categories", categories),
     make_config_rows("years_list", years_list),
@@ -122,7 +122,7 @@ refresh_data(
   act_agencies = act_agencies,
   categories = categories,
   max_year = max_year,
-  update_tmdls = update_tmdls,
+  update.tmdls = update.tmdls,
   years_list = years_list,
   cleaning_metrics = cleaning_metrics
 )

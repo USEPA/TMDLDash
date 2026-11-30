@@ -31,9 +31,9 @@ jobs:
         run: |
           Rscript -e 'install.packages("remotes", repos = "https://cloud.r-project.org")'
 
-      - name: Install rExpertQuery from GitHub
+      - name: Install rExpertQuery from develop tarball
         run: |
-          Rscript -e 'remotes::install_github("USEPA/rExpertQuery", ref = "develop")'
+          Rscript -e 'remotes::install_url("https://github.com/USEPA/rExpertQuery/archive/refs/heads/develop.tar.gz")'
 
       - name: Run TMDL ETL
         env:

@@ -33,7 +33,7 @@ jobs:
 
       - name: Install rExpertQuery from GitHub
         run: |
-          Rscript -e 'remotes::install_github("USEPA/rExpertQuery")'
+          Rscript -e 'remotes::install_github("USEPA/rExpertQuery", ref = "develop")'
 
       - name: Run TMDL ETL
         env:

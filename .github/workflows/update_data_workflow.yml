@@ -2,41 +2,41 @@ name: Update TMDL data
 
 on:
   schedule:
-  - cron: "30 14 * * 1" # every Monday morning
-workflow_dispatch:
-  
-  jobs:
+    - cron: "30 14 * * 1"
+  workflow_dispatch:
+
+jobs:
   etl:
-  runs-on: ubuntu-latest
+    runs-on: ubuntu-latest
 
-steps:
-  - name: Checkout repository
-uses: actions/checkout@v4
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-- name: Set up R
-uses: r-lib/actions/setup-r@v2
-with:
-  r-version: "4.5.3"
+      - name: Set up R
+        uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: "4.5.3"
 
-- name: Set up system dependencies
-run: |
-  sudo apt-get update
-sudo apt-get install -y libpq-dev
+      - name: Set up system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpq-dev
 
-- name: Set up R dependencies
-uses: r-lib/actions/setup-r-dependencies@v2
-with:
-  extra-packages: |
-  DBI
-RPostgres
-dplyr
-jsonlite
-lubridate
-httr2
-rExpertQuery
+      - name: Set up R dependencies
+        uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: |
+            DBI
+            RPostgres
+            dplyr
+            jsonlite
+            lubridate
+            httr2
+            rExpertQuery
 
-- name: Run TMDL ETL
-env:
-  PGPASSWORD_TMDL: ${{ secrets.PGPASSWORD_TMDL }}
-run: |
-  Rscript scripts/update_tmdl_data.R
+      - name: Run TMDL ETL
+        env:
+          PGPASSWORD_TMDL: ${{ secrets.PGPASSWORD_TMDL }}
+        run: |
+          Rscript scripts/update_tmdl_data.R

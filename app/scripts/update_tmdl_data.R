@@ -57,28 +57,51 @@ message("Database refresh complete.")
 # ---- write fallback .RData for the app ----
 dir.create("app/data", recursive = TRUE, showWarnings = FALSE)
 
+# assign list elements to real objects so save() can capture them
+filt.df <- objects$filt.df
+states_regions <- objects$states_regions
+addparameters_filter_poll <- objects$addparameters_filter_poll
+addparameters_filter_pg <- objects$addparameters_filter_pg
+pollutants_groups <- objects$pollutants_groups
+parameters <- objects$parameters
+max_year <- objects$max_year
+years_list <- objects$years_list
+categories <- objects$categories
+update.tmdls <- objects$update.tmdls
+act_agencies <- objects$act_agencies
+orig.distinct.n <- objects$orig.distinct.n
+orig.dups.n <- objects$orig.dups.n
+orig.dups.removed <- objects$orig.dups.removed
+orig.n <- objects$orig.n
+orig.noauid.n <- objects$orig.noauid.n
+orig.nopoll.n <- objects$orig.nopoll.n
+orig.noauidpoll.n <- objects$orig.noauidpoll.n
+max.dups <- objects$max.dups
+min.dups <- objects$min.dups
+filt.df.n <- objects$filt.df.n
+
 save(
-  filt.df                   = objects$filt.df,
-  states_regions            = objects$states_regions,
-  addparameters_filter_poll = objects$addparameters_filter_poll,
-  addparameters_filter_pg   = objects$addparameters_filter_pg,
-  pollutants_groups         = objects$pollutants_groups,
-  parameters                = objects$parameters,
-  max_year                  = objects$max_year,
-  years_list                = objects$years_list,
-  categories                = objects$categories,
-  update.tmdls              = objects$update.tmdls,
-  act_agencies              = objects$act_agencies,
-  orig.distinct.n           = objects$orig.distinct.n,
-  orig.dups.n               = objects$orig.dups.n,
-  orig.dups.removed         = objects$orig.dups.removed,
-  orig.n                    = objects$orig.n,
-  orig.noauid.n             = objects$orig.noauid.n,
-  orig.nopoll.n             = objects$orig.nopoll.n,
-  orig.noauidpoll.n         = objects$orig.noauidpoll.n,
-  max.dups                  = objects$max.dups,
-  min.dups                  = objects$min.dups,
-  filt.df.n                 = objects$filt.df.n,
+  filt.df,
+  states_regions,
+  addparameters_filter_poll,
+  addparameters_filter_pg,
+  pollutants_groups,
+  parameters,
+  max_year,
+  years_list,
+  categories,
+  update.tmdls,
+  act_agencies,
+  orig.distinct.n,
+  orig.dups.n,
+  orig.dups.removed,
+  orig.n,
+  orig.noauid.n,
+  orig.nopoll.n,
+  orig.noauidpoll.n,
+  max.dups,
+  min.dups,
+  filt.df.n,
   file = file.path("app/data", "EQ_data.RData")
 )
 

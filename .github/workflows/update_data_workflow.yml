@@ -18,25 +18,21 @@ jobs:
         with:
           r-version: "4.5.3"
 
-      - name: Set up system dependencies
+      - name: Install system dependencies
         run: |
           sudo apt-get update
           sudo apt-get install -y libpq-dev
 
-      - name: Set up CRAN R dependencies
-        uses: r-lib/actions/setup-r-dependencies@v2
-        with:
-          extra-packages: |
-            DBI
-            RPostgres
-            dplyr
-            jsonlite
-            lubridate
-            httr2
+      - name: Install CRAN packages
+        run: |
+          Rscript -e 'install.packages(c("DBI", "RPostgres", "dplyr", "jsonlite", "lubridate", "httr2"), repos = "https://cloud.r-project.org")'
+
+      - name: Install remotes
+        run: |
+          Rscript -e 'install.packages("remotes", repos = "https://cloud.r-project.org")'
 
       - name: Install rExpertQuery from GitHub
         run: |
-          Rscript -e 'install.packages("remotes", repos = "https://cloud.r-project.org")'
           Rscript -e 'remotes::install_github("USEPA/rExpertQuery")'
 
       - name: Run TMDL ETL

@@ -98,31 +98,3 @@ refresh_data <- function(
   
   invisible(TRUE)
 }
-
-cleaning_metrics <- list(
-  orig.distinct.n = orig.distinct.n,
-  orig.dups.n = orig.dups.n,
-  orig.dups.removed = orig.dups.removed,
-  orig.n = orig.n,
-  orig.noauid.n = orig.noauid.n,
-  orig.nopoll.n = orig.nopoll.n,
-  orig.noauidpoll.n = orig.noauidpoll.n,
-  max.dups = max.dups,
-  min.dups = min.dups,
-  filt.df.n = filt.df.n
-)
-
-refresh_data(
-  addparameters_filter_pg = addparameters_filter_pg,
-  addparameters_filter_poll = addparameters_filter_poll,
-  filt.df = filt.df,
-  parameters = parameters,
-  pollutants_groups = pollutants_groups,
-  states_regions = states_regions,
-  act_agencies = act_agencies,
-  categories = categories,
-  max_year = max_year,
-  update.tmdls = update.tmdls,
-  years_list = years_list,
-  cleaning_metrics = cleaning_metrics
-)

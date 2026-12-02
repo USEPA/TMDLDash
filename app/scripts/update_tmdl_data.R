@@ -37,7 +37,7 @@ cleaning_metrics <- list(
 )
 
 # ---- write to DB ----
-refresh_data(
+refresh_result <- refresh_data(
   addparameters_filter_pg   = objects$addparameters_filter_pg,
   addparameters_filter_poll = objects$addparameters_filter_poll,
   filt.df                   = objects$filt.df,
@@ -58,6 +58,7 @@ message("Database refresh complete.")
 dir.create("app/data", recursive = TRUE, showWarnings = FALSE)
 
 # assign list elements to real objects so save() can capture them
+app_config <- refresh_result$config_df
 filt.df <- objects$filt.df
 states_regions <- objects$states_regions
 addparameters_filter_poll <- objects$addparameters_filter_poll
@@ -102,6 +103,7 @@ save(
   max.dups,
   min.dups,
   filt.df.n,
+  app_config,
   file = file.path("app/data", "EQ_data.RData")
 )
 

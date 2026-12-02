@@ -96,5 +96,7 @@ refresh_data <- function(
     stop("Database refresh failed: ", e$message)
   })
   
-  invisible(TRUE)
+  invisible(list(
+    config_df = config_df
+  ))
 }

@@ -116,8 +116,8 @@ load_all_app_data <- function(force_reload = FALSE, verbose = TRUE) {
     
     candidate_paths <- c(
       Sys.getenv("APP_RDATA_FILE", unset = ""),
-      "app/data/EQ_data.Rdata",
-      "data/EQ_data.Rdata"
+      "app/data/EQ_data.RData",
+      "data/EQ_data.RData"
     )
     candidate_paths <- candidate_paths[nzchar(candidate_paths)]
     

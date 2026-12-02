@@ -20,8 +20,8 @@ library(lubridate)
 library(httr2)
 library(rExpertQuery)
 
-source("import_tmdl_data.R")
-source("refresh_data.R")
+source("R/import_tmdl_data.R")
+source("R/refresh_data.R")
 
 # Set PGPASSWORD_TMDL in Connect: content settings > Vars
 if (Sys.getenv("PGPASSWORD_TMDL") == "") stop("PGPASSWORD_TMDL is not set or is empty")

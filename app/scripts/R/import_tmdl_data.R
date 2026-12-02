@@ -183,13 +183,20 @@ import_tmdl_data <- function() {
   update.dates <- jsonlite::fromJSON(paste0(update.base, folder.num, "/ready.json"))
   update.df <- update.dates$details
   
-  update.tmdls <- update.df %>%
+  # last_refresh_end_time is ISO 8601 with offset, e.g. "2026-11-27T20:48:15-05:00".
+  # Parse the full timestamp (as.Date would drop the time), then show it in Eastern time.
+  update.time <- update.df %>%
     dplyr::filter(name == "attains_app.profile_tmdl") %>%
-    dplyr::select(last_refresh_end_time) %>%
-    dplyr::pull() %>%
-    as.Date() %>%
-    lubridate::with_tz(tx = "US/Eastern") %>%
-    format("%B %d, %Y at %I:%M %Z")
+    dplyr::pull(last_refresh_end_time) %>%
+    lubridate::ymd_hms(quiet = TRUE)
+
+  if (length(update.time) != 1 || is.na(update.time)) {
+    stop("Could not read TMDL last_refresh_end_time from ready.json. TMDL data not updated.")
+  }
+
+  update.tmdls <- update.time %>%
+    lubridate::with_tz(tzone = "America/New_York") %>%
+    format("%B %d, %Y at %I:%M %p %Z")
   
   rm(update.base, update.dates, update.df, aus, actions, orig.df)
   

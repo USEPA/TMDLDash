@@ -1,0 +1,72 @@
+---
+title: "TMDL data refresh"
+output: html_document
+resource_files:
+- renv.lock
+- R/refresh_data.R
+- R/import_tmdl_data.R
+---
+
+```{r setup, include=FALSE}
+# error = FALSE (the default) makes any error fail the render, so Posit Connect
+# marks the scheduled run as failed and notifies collaborators.
+knitr::opts_chunk$set(echo = FALSE, message = TRUE, warning = TRUE, error = FALSE)
+
+library(DBI)
+library(RPostgres)
+library(dplyr)
+library(jsonlite)
+library(lubridate)
+library(httr2)
+library(rExpertQuery)
+
+source("import_tmdl_data.R")
+source("refresh_data.R")
+
+# Set PGPASSWORD_TMDL in Connect: content settings > Vars
+if (Sys.getenv("PGPASSWORD_TMDL") == "") stop("PGPASSWORD_TMDL is not set or is empty")
+```
+
+```{r etl}
+started <- Sys.time()
+message("Starting TMDL ETL...")
+
+objects <- import_tmdl_data()
+
+metric_names <- c(
+  "orig.distinct.n", "orig.dups.n", "orig.dups.removed", "orig.n",
+  "orig.noauid.n", "orig.nopoll.n", "orig.noauidpoll.n",
+  "max.dups", "min.dups", "filt.df.n"
+)
+cleaning_metrics <- objects[metric_names]
+
+refresh_data(
+  addparameters_filter_pg   = objects$addparameters_filter_pg,
+  addparameters_filter_poll = objects$addparameters_filter_poll,
+  filt.df                   = objects$filt.df,
+  parameters                = objects$parameters,
+  pollutants_groups         = objects$pollutants_groups,
+  states_regions            = objects$states_regions,
+  act_agencies              = objects$act_agencies,
+  categories                = objects$categories,
+  max_year                  = objects$max_year,
+  update.tmdls              = objects$update.tmdls,
+  years_list                = objects$years_list,
+  cleaning_metrics          = cleaning_metrics
+)
+
+message("Database refresh complete.")
+```
+
+## Run summary
+
+- **Run finished:** `r format(Sys.time(), "%Y-%m-%d %H:%M:%S %Z")`
+  (took `r round(as.numeric(difftime(Sys.time(), started, units = "mins")), 1)` min)
+- **Source data last refreshed:** `r objects$update.tmdls`
+
+```{r summary}
+knitr::kable(
+  data.frame(metric = metric_names, value = unlist(cleaning_metrics, use.names = FALSE)),
+  caption = "Cleaning metrics written to app_config"
+)
+```

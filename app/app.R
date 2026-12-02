@@ -17,10 +17,10 @@ library(lubridate)
 shiny::addResourcePath("appwww", "www")
 
 # Load app data once at startup
-source("R/load_app_data.R")
+source("scripts/R/load_app_data.R")
 load_all_app_data()
 
-source("R/build_data_cleaning_content.R")
+source("scripts/R/build_data_cleaning_content.R")
 
 
 message("startup: plain Shiny app loaded")

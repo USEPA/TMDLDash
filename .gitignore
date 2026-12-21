@@ -53,3 +53,6 @@ rsconnect/
 # development folder
 development/
 deploy/
+
+# update files
+app/scripts

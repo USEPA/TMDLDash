@@ -55,4 +55,4 @@ development/
 deploy/
 
 # update files
-app/scripts
+app/scripts/

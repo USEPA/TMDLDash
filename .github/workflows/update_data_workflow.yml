@@ -43,5 +43,9 @@ jobs:
       - name: Run TMDL ETL
         env:
           PGPASSWORD_TMDL: ${{ secrets.PGPASSWORD_TMDL }}
+          PGHOST_TMDL: ${{ secrets.PGHOST_TMDL }}
+          PGDATABASE_TMDL: ${{ secrets.PGDATABASE_TMDL }}
+          PGUSER_TMDL: ${{ secrets.PGUSER_TMDL }}
+          PGPORT_TMDL: ${{ secrets.PGPORT_TMDL }}
         run: |
           Rscript app/scripts/update_tmdl_data.R

@@ -1,0 +1,1 @@
+The ExpertQueryTMDLDashboard is an R Shiny application designed to summarize and count TMDLS based on user inputs to filters on various fields including state, region, pollutant, year, and addressed parameter. TMDL data from ATTAINS are downloaded via Expert Query web services and are refreshed weekly.

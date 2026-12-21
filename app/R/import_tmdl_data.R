@@ -189,11 +189,11 @@ import_tmdl_data <- function() {
     dplyr::filter(name == "attains_app.profile_tmdl") %>%
     dplyr::pull(last_refresh_end_time) %>%
     lubridate::ymd_hms(quiet = TRUE)
-
+  
   if (length(update.time) != 1 || is.na(update.time)) {
     stop("Could not read TMDL last_refresh_end_time from ready.json. TMDL data not updated.")
   }
-
+  
   update.tmdls <- update.time %>%
     lubridate::with_tz(tzone = "America/New_York") %>%
     format("%B %d, %Y at %I:%M %p %Z")

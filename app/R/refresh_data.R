@@ -36,6 +36,18 @@ refresh_data <- function(
   pwd <- Sys.getenv("PGPASSWORD_TMDL")
   if (pwd == "") stop("PGPASSWORD_TMDL is not set or is empty")
   
+  set.host <- Sys.getenv("PGHOST_TMDL")
+  if (set.host == "") stop("PGHOST_TMDL is not set or is empty")
+  
+  set.port <- Sys.getenv("PGPORT_TMDL")
+  if (set.port == "") stop("PGPORT_TMDL is not set or is empty")
+  
+  set.db <- Sys.getenv("PGDATABASE_TMDL")
+  if (set.db == "") stop("PGDATABASE_TMDL is not set or is empty")
+  
+  set.user <- Sys.getenv("PGUSER_TMDL")
+  if (set.user == "") stop("PGUSER_TMDL is not set or is empty")
+  
   # ---- normalize inputs ----
   addparameters_filter_pg   <- as_df_safe(addparameters_filter_pg)
   addparameters_filter_poll  <- as_df_safe(addparameters_filter_poll)
@@ -70,10 +82,10 @@ refresh_data <- function(
   # ---- connect ----
   con <- DBI::dbConnect(
     RPostgres::Postgres(),
-    host = "pgdb1.dmap-stage.aws.epa.gov",
-    port = 5432,
-    dbname = "tmdldb",
-    user = "tmdl_user",
+    host = set.host,
+    port = set.port,
+    dbname = set.db,
+    user = set.user,
     password = pwd
   )
   on.exit(DBI::dbDisconnect(con), add = TRUE)

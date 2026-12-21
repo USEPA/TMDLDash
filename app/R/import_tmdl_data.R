@@ -5,102 +5,86 @@ import_tmdl_data <- function() {
   library(lubridate)
   library(httr2)
   
-  # ---- helpers ----
-  safe_read_json <- function(url, label = url) {
-    tryCatch(
-      jsonlite::fromJSON(url),
-      error = function(e) {
-        stop("Failed to read ", label, " (", url, "): ", conditionMessage(e), call. = FALSE)
-      }
-    )
-  }
-  
-  safe_head_status <- function(url) {
-    resp <- tryCatch(
-      httr2::request(url) |>
-        httr2::req_method("HEAD") |>
-        httr2::req_perform(),
-      error = function(e) stop("Request failed for ", url, ": ", conditionMessage(e), call. = FALSE)
-    )
-    httr2::resp_status(resp)
-  }
-  
-  # ---- metadata / update timestamp ----
+  # ---- check response before downloading ----
   base.url <- "https://cg-7343d0e5-571f-451f-971f-8aaaf971df7e.s3-us-gov-west-1.amazonaws.com/"
   nat.url  <- "national-downloads/"
   
-  latest.json <- safe_read_json(paste0(base.url, nat.url, "latest.json"), "latest.json")
+  latest.json <- jsonlite::fromJSON(paste0(base.url, nat.url, "latest.json"))
   folder.num <- latest.json$julian
   
-  if (is.null(folder.num) || length(folder.num) != 1) {
-    stop("latest.json did not contain a valid 'julian' value.", call. = FALSE)
+  file <- "tmdl.csv"
+  url <- paste0(base.url, nat.url, folder.num, "/", file, ".zip")
+  
+  check.api <- httr2::request(url) %>%
+    httr2::req_perform() %>%
+    httr2::resp_status()
+  
+  if (check.api != 200) {
+    stop("Expert Query web services are not working. TMDL data not updated.")
   }
   
-  data.url <- paste0(base.url, nat.url, folder.num, "/tmdl.csv.zip")
-  status <- safe_head_status(data.url)
-  if (status != 200) {
-    stop("TMDL data file is unavailable. HTTP ", status, " for: ", data.url, call. = FALSE)
-  }
-  
-  orig.df <- tryCatch(
-    rExpertQuery::EQ_NationalExtract("tmdl"),
-    error = function(e) stop("Failed to download TMDL data via EQ_NationalExtract: ", conditionMessage(e), call. = FALSE)
-  )
+  # ---- import data ----
+  orig.df <- rExpertQuery::EQ_NationalExtract("tmdl")
   
   # ---- metrics ----
-  orig.n <- nrow(orig.df)
+  orig.n <- dim(orig.df)[1]
   
-  key_cols <- c(
-    "region", "state", "actionAgency", "fiscalYearEstablished", "pollutant",
-    "pollutantGroup", "addressedParameter", "actionId", "actionName",
-    "assessmentUnitId", "assessmentUnitName", "planSummaryLink"
-  )
+  orig.nopoll.n <- dim(
+    orig.df %>%
+      dplyr::select(region, state, actionAgency, fiscalYearEstablished, pollutant, pollutantGroup, addressedParameter,
+                    actionId, actionName, assessmentUnitId, assessmentUnitName, planSummaryLink) %>%
+      dplyr::distinct() %>%
+      dplyr::filter(is.na(pollutant) | pollutant == "")
+  )[1]
   
-  orig.nopoll.n <- orig.df %>%
-    dplyr::select(all_of(key_cols)) %>%
-    dplyr::distinct() %>%
-    dplyr::filter(is.na(pollutant) | pollutant == "") %>%
-    nrow()
+  orig.noauid.n <- dim(
+    orig.df %>%
+      dplyr::select(region, state, actionAgency, fiscalYearEstablished, pollutant, pollutantGroup, addressedParameter,
+                    actionId, actionName, assessmentUnitId, assessmentUnitName, planSummaryLink) %>%
+      dplyr::distinct() %>%
+      dplyr::filter(is.na(assessmentUnitId) | assessmentUnitId == "")
+  )[1]
   
-  orig.noauid.n <- orig.df %>%
-    dplyr::select(all_of(key_cols)) %>%
-    dplyr::distinct() %>%
-    dplyr::filter(is.na(assessmentUnitId) | assessmentUnitId == "") %>%
-    nrow()
-  
-  orig.noauidpoll.n <- orig.df %>%
-    dplyr::select(all_of(key_cols)) %>%
-    dplyr::distinct() %>%
-    dplyr::filter(
-      is.na(assessmentUnitId) | assessmentUnitId == "" |
-        is.na(pollutant) | pollutant == ""
-    ) %>%
-    nrow()
+  orig.noauidpoll.n <- dim(
+    orig.df %>%
+      dplyr::select(region, state, actionAgency, fiscalYearEstablished, pollutant, pollutantGroup, addressedParameter,
+                    actionId, actionName, assessmentUnitId, assessmentUnitName, planSummaryLink) %>%
+      dplyr::distinct() %>%
+      dplyr::filter(
+        is.na(assessmentUnitId) | assessmentUnitId == "" |
+          is.na(pollutant) | pollutant == ""
+      )
+  )[1]
   
   orig.dups <- orig.df %>%
-    dplyr::select(all_of(key_cols)) %>%
+    dplyr::select(region, state, actionAgency, fiscalYearEstablished, pollutant, pollutantGroup, addressedParameter,
+                  actionId, actionName, assessmentUnitId, assessmentUnitName, planSummaryLink) %>%
     dplyr::group_by(across(everything())) %>%
     dplyr::mutate(dup.count = dplyr::n()) %>%
     dplyr::filter(dup.count > 1)
   
-  max.dups <- if (nrow(orig.dups) > 0) {
-    orig.dups %>% dplyr::ungroup() %>% dplyr::distinct(dup.count) %>% dplyr::slice_max(dup.count) %>% dplyr::pull()
-  } else {
-    NA_integer_
-  }
-  
-  min.dups <- if (nrow(orig.dups) > 0) {
-    orig.dups %>% dplyr::ungroup() %>% dplyr::distinct(dup.count) %>% dplyr::slice_min(dup.count) %>% dplyr::pull()
-  } else {
-    NA_integer_
-  }
-  
-  orig.dups.n <- nrow(orig.dups)
-  
-  orig.distinct.n <- orig.df %>%
-    dplyr::select(all_of(key_cols)) %>%
+  max.dups <- orig.dups %>%
+    dplyr::ungroup() %>%
+    dplyr::select(dup.count) %>%
     dplyr::distinct() %>%
-    nrow()
+    dplyr::slice_max(dup.count) %>%
+    dplyr::pull()
+  
+  min.dups <- orig.dups %>%
+    dplyr::ungroup() %>%
+    dplyr::select(dup.count) %>%
+    dplyr::distinct() %>%
+    dplyr::slice_min(dup.count) %>%
+    dplyr::pull()
+  
+  orig.dups.n <- dim(orig.dups)[1]
+  
+  orig.distinct.n <- dim(
+    orig.df %>%
+      dplyr::select(region, state, actionAgency, fiscalYearEstablished, pollutant, pollutantGroup, addressedParameter,
+                    actionId, actionName, assessmentUnitId, assessmentUnitName, planSummaryLink) %>%
+      dplyr::distinct()
+  )[1]
   
   orig.dups.removed <- orig.dups.n - orig.distinct.n
   
@@ -112,7 +96,8 @@ import_tmdl_data <- function() {
       !is.na(assessmentUnitId),
       assessmentUnitId != ""
     ) %>%
-    dplyr::select(all_of(key_cols)) %>%
+    dplyr::select(region, state, actionAgency, fiscalYearEstablished, pollutant, pollutantGroup, addressedParameter,
+                  actionId, actionName, assessmentUnitId, assessmentUnitName, planSummaryLink) %>%
     dplyr::distinct() %>%
     dplyr::mutate(fiscalYearEstablished = as.numeric(fiscalYearEstablished)) %>%
     dplyr::group_by(actionId, assessmentUnitId, pollutant) %>%
@@ -166,7 +151,7 @@ import_tmdl_data <- function() {
     dplyr::arrange(pollutantGroup, pollutant)
   
   max_year <- as.numeric(format(Sys.Date(), "%Y"))
-  years_list <- seq(1995, max_year)
+  years_list <- seq(1995, as.numeric(format(Sys.Date(), "%Y")))
   categories <- unique(pollutants_groups$pollutantGroup)
   
   actions <- filt.df %>%
@@ -191,18 +176,22 @@ import_tmdl_data <- function() {
     ) %>%
     dplyr::distinct()
   
-  filt.df.n <- nrow(filt.df)
+  filt.df.n <- dim(filt.df)[1]
   
   # ---- update timestamp ----
+  update.base <- "https://cg-7343d0e5-571f-451f-971f-8aaaf971df7e.s3-us-gov-west-1.amazonaws.com/national-downloads/"
+  update.dates <- jsonlite::fromJSON(paste0(update.base, folder.num, "/ready.json"))
   update.df <- update.dates$details
   
+  # last_refresh_end_time is ISO 8601 with offset, e.g. "2026-11-27T20:48:15-05:00".
+  # Parse the full timestamp (as.Date would drop the time), then show it in Eastern time.
   update.time <- update.df %>%
     dplyr::filter(name == "attains_app.profile_tmdl") %>%
     dplyr::pull(last_refresh_end_time) %>%
     lubridate::ymd_hms(quiet = TRUE)
   
   if (length(update.time) != 1 || is.na(update.time)) {
-    stop("Could not read TMDL last_refresh_end_time from ready.json. TMDL data not updated.", call. = FALSE)
+    stop("Could not read TMDL last_refresh_end_time from ready.json. TMDL data not updated.")
   }
   
   update.tmdls <- update.time %>%
